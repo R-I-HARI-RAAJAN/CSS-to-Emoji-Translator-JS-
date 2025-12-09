@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS-to-Emoji Translator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .translator-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #cssInput {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box; /* Includes padding in the element's total width and height */
+            font-size: 16px;
+            resize: vertical;
+        }
+
+        #emojiOutput {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px dashed #007bff;
+            border-radius: 6px;
+            background-color: #eaf5ff;
+            min-height: 50px;
+            font-size: 2.5em; /* Large size for emojis */
+            text-align: center;
+            overflow-wrap: break-word; /* Prevents long strings from overflowing */
+        }
+
+        .instruction {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎨 CSS-to-Emoji Translator 🤖</h1>
+
+    <div class="translator-container">
+        <label for="cssInput">Enter a CSS Declaration (e.g., `background-color: red;` or `display: flex;`):</label>
+        <textarea id="cssInput" rows="3" placeholder="Enter CSS property: value;"></textarea>
+
+        <div id="emojiOutput">
+            Your Emoji Translation Will Appear Here
+        </div>
+
+        <p class="instruction">
+            Type your CSS and the translation will update automatically.
+        </p>
+    </div>
+
+    <script>
+        // --- The Core Translation Logic ---
+
+        const propertyMap = {
+            'background-color': '🎨', // Palette/Painting
+            'color': '✍️', // Writing/Text
+            'font-size': '🔍', // Magnifying Glass (Zoom/Scale)
+            'border': '🖼️', // Picture Frame (Boundary)
+            'width': '↔️', // Left-Right Arrow (Horizontal Size)
+            'height': '↕️', // Up-Down Arrow (Vertical Size)
+            'display': '🧱', // Brick Wall (How elements are built/organized)
+            'flex': '👯', // People holding hands (Grouping/Arranging)
+            'grid': '🧮', // Abacus (Structured layout)
+            'text-align': '📍', // Pushpin (Alignment/Positioning)
+            'margin': '💨', // Dash/Air (Space outside)
+            'padding': '🛡️', // Shield/Pillow (Space inside/Protection)
+            'position': '🗺️', // Map (Where something is located)
+            'z-index': '⬆️', // Up Arrow (Layering/Stacking)
+            'cursor': '👆', // Index Finger (Interaction)
+            'filter': '📸', // Camera/Photo (Applying visual effects)
+            'transform': '🔄', // Counterclockwise Arrows (Change/Rotation/Scale)
+            'opacity': '👻', // Ghost (Transparency)
+        };
+
+        const valueMap = {
+            // Colors
+            'red': '🔴',
+            'blue': '🔵',
+            'green': '🟢',
+            'yellow': '🟡',
+            'white': '⚪',
+            'black': '⚫',
+            // Display/Flex
+            'flex': '➡️',
+            'block': '📦',
+            'none': '🚫',
+            // Alignment
+            'center': '🎯',
+            'left': '⬅️',
+            'right': '➡️',
+            'justify': '⚖️',
+            // Position
+            'absolute': '👽', // Alien (Out of the normal flow)
+            'fixed': '🔒', // Lock (Stuck in place)
+            'relative': '🏡', // House/Home (Normal position)
+            // Other
+            'hidden': '🙈',
+        };
+
+        function translateCSSToEmoji(cssDeclaration) {
+            // 1. Clean and Parse the input (property: value;)
+            const cleanedInput = cssDeclaration.trim().toLowerCase().replace(';', '');
+            const parts = cleanedInput.split(':').map(part => part.trim());
+
+            if (parts.length !== 2) {
+                return '🤔 (Invalid format)';
+            }
+
+            const [property, value] = parts;
+            let emojiString = '';
+
+            // 2. Translate Property
+            const propEmoji = propertyMap[property];
+            if (propEmoji) {
+                emojiString += propEmoji;
+            } else {
+                emojiString += '❓'; // Unknown property
+            }
+
+            // 3. Add a separator
+            emojiString += '➡️';
+
+            // 4. Translate Value
+            const valEmoji = valueMap[value] || propertyMap[value]; // Try value map, then maybe it's a value that's also a property keyword (like 'flex')
+            if (valEmoji) {
+                emojiString += valEmoji;
+            } else if (value.match(/px|em|rem|%/)) {
+                emojiString += '📏'; // Ruler for generic size
+            } else if (value.startsWith('#') || value.startsWith('rgb')) {
+                emojiString += '🌈'; // Rainbow for specific color codes
+            } else {
+                // If it's a generic value we can't map, use a simple representation
+                emojiString += '💡'; // Lightbulb (Concept/Idea)
+            }
+
+            // Final output check
+            return emojiString.length > 2 ? emojiString : '🤷‍♀️ (Cannot translate)';
+        }
+
+        // --- Event Listener ---
+
+        const cssInput = document.getElementById('cssInput');
+        const emojiOutput = document.getElementById('emojiOutput');
+
+        cssInput.addEventListener('input', (event) => {
+            const declaration = event.target.value;
+            const result = translateCSSToEmoji(declaration);
+            emojiOutput.textContent = result;
+        });
+
+        // Initialize with an example
+        cssInput.value = 'background-color: blue;';
+        emojiOutput.textContent = translateCSSToEmoji(cssInput.value);
+
+    </script>
+
+</body>
+</html>
